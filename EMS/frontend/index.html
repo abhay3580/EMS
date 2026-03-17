@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMS — Event Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ─── NAVBAR ─────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <a class="nav-logo" onclick="navigate('home')" style="cursor:pointer">
+    <span class="nav-logo-dot"></span>
+    EMS
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" data-page="home" onclick="navigate('home')">Home</a>
+    <a class="nav-link" data-page="events" onclick="navigate('events')">Events</a>
+    <a class="nav-link auth-required" data-page="dashboard" onclick="navigate('dashboard')">Dashboard</a>
+  </div>
+  <div class="nav-actions">
+    <div id="nav-user">
+      <div class="nav-avatar">U</div>
+      <div>
+        <div class="nav-name" style="font-size:0.82rem;font-weight:500"></div>
+        <div class="nav-role" style="font-size:0.72rem;color:var(--text3)"></div>
+      </div>
+    </div>
+    <div id="nav-auth"></div>
+  </div>
+</nav>
+
+<!-- ─── HOME PAGE ──────────────────────────────────────────────────────── -->
+<div id="page-home" class="page">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block"></span>
+          Event Management Platform
+        </div>
+        <h1 class="hero-title">
+          Discover &<br><span>Book Events</span><br>That Matter
+        </h1>
+        <p class="hero-sub">
+          From workshops to concerts — find, register and manage events with ease.
+          Built for organizers who care and attendees who show up.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="navigate('events')">Browse events</button>
+          <button class="btn btn-outline btn-lg guest-only" onclick="navigate('auth')">Create account</button>
+          <button class="btn btn-outline btn-lg auth-required" onclick="openCreateEvent()" style="display:none">+ Create event</button>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-val" id="hero-stat-events">—</div>
+            <div class="hero-stat-label">Available events</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">7</div>
+            <div class="hero-stat-label">Categories</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">Free</div>
+            <div class="hero-stat-label">to register</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Upcoming <span>Events</span></h2>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('events')">View all →</button>
+      </div>
+      <div class="events-grid" id="home-events-grid">
+        <div class="loading"><div class="spinner"></div> Loading events…</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ─── EVENTS PAGE ────────────────────────────────────────────────────── -->
+<div id="page-events" class="page">
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">All <span>Events</span></h2>
+        <button class="btn btn-primary btn-sm auth-required" onclick="openCreateEvent()" style="display:none">+ Create event</button>
+      </div>
+
+      <div class="search-row">
+        <input class="search-input" type="text" placeholder="Search events by name or location…"
+          oninput="onSearch(this.value)" />
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" data-cat="ALL" onclick="setFilter('ALL')">All</button>
+        <button class="filter-btn" data-cat="CONFERENCE" onclick="setFilter('CONFERENCE')">Conference</button>
+        <button class="filter-btn" data-cat="WORKSHOP" onclick="setFilter('WORKSHOP')">Workshop</button>
+        <button class="filter-btn" data-cat="SEMINAR" onclick="setFilter('SEMINAR')">Seminar</button>
+        <button class="filter-btn" data-cat="CONCERT" onclick="setFilter('CONCERT')">Concert</button>
+        <button class="filter-btn" data-cat="SPORTS" onclick="setFilter('SPORTS')">Sports</button>
+        <button class="filter-btn" data-cat="NETWORKING" onclick="setFilter('NETWORKING')">Networking</button>
+        <button class="filter-btn" data-cat="OTHER" onclick="setFilter('OTHER')">Other</button>
+      </div>
+
+      <div class="events-grid" id="events-grid">
+        <div class="loading"><div class="spinner"></div> Loading…</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ─── AUTH PAGE ──────────────────────────────────────────────────────── -->
+<div id="page-auth" class="page">
+  <div class="auth-page">
+    <div class="form-card" style="width:100%;max-width:440px;position:relative;z-index:1">
+      <div class="form-title">Welcome</div>
+      <p class="form-sub">Sign in to register for events or create your own.</p>
+
+      <div class="tabs">
+        <button class="tab auth-tab active" data-mode="login" onclick="setAuthMode('login')">Sign in</button>
+        <button class="tab auth-tab" data-mode="register" onclick="setAuthMode('register')">Create account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="auth-login-form" onsubmit="submitLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" type="email" name="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" name="password" placeholder="••••••••" required />
+        </div>
+        <div style="margin-top:0.5rem;margin-bottom:1rem;font-size:0.78rem;color:var(--text3)">
+          Demo → admin@ems.com / admin123 &nbsp;|&nbsp; john@ems.com / user123
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Sign in</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="auth-register-form" style="display:none" onsubmit="submitRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Full name</label>
+          <input class="form-input" type="text" name="name" placeholder="Jane Smith" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" type="email" name="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" name="password" placeholder="Min 6 characters" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Register as</label>
+          <select class="form-select" name="role">
+            <option value="USER">Attendee</option>
+            <option value="ORGANIZER">Event Organizer</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary full-width" style="margin-top:0.5rem">Create account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ─── DASHBOARD PAGE ─────────────────────────────────────────────────── -->
+<div id="page-dashboard" class="page">
+  <section class="section">
+    <div class="container">
+
+      <!-- Profile Header -->
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap">
+        <div style="width:52px;height:52px;border-radius:14px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:#fff">
+          <span id="dash-avatar">U</span>
+        </div>
+        <div>
+          <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:700" id="dash-user-name">—</div>
+          <div style="font-size:0.85rem;color:var(--text2);display:flex;align-items:center;gap:8px">
+            <span id="dash-user-email">—</span>
+            <span class="role-badge" id="dash-user-role">USER</span>
+          </div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm auth-required" onclick="openCreateEvent()" style="display:none">+ Create event</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-card-label">Registrations</div>
+          <div class="stat-card-val" id="dash-total-reg">—</div>
+          <div class="stat-card-sub">total</div>
+        </div>
+        <div class="stat-card green-card">
+          <div class="stat-card-label">Confirmed</div>
+          <div class="stat-card-val" id="dash-confirmed">—</div>
+          <div class="stat-card-sub">active</div>
+        </div>
+        <div class="stat-card accent-card" id="org-stats" style="display:none">
+          <div class="stat-card-label">My Events</div>
+          <div class="stat-card-val" id="dash-my-events">—</div>
+          <div class="stat-card-sub">created</div>
+        </div>
+        <div class="stat-card" id="org-stats" style="display:none">
+          <div class="stat-card-label">Total Attendees</div>
+          <div class="stat-card-val" id="dash-total-attendees">—</div>
+          <div class="stat-card-sub">across my events</div>
+        </div>
+      </div>
+
+      <!-- My Registrations -->
+      <div style="margin-bottom:2.5rem">
+        <h3 class="section-title mb-1">My <span>Registrations</span></h3>
+        <div class="table-wrap" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th><th>Date</th><th>Code</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-tbody">
+              <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text3)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- My Events (Organizer) -->
+      <div id="my-events-section" style="display:none">
+        <h3 class="section-title mb-1">My <span>Events</span></h3>
+        <div class="table-wrap" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th><th>Date</th><th>Attendees</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="myevents-tbody">
+              <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text3)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- ─── EVENT DETAIL MODAL ─────────────────────────────────────────────── -->
+<div class="modal-overlay" id="event-modal" onclick="if(event.target===this)closeModal('event-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Event Details</div>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ─── CREATE EVENT MODAL ─────────────────────────────────────────────── -->
+<div class="modal-overlay" id="create-event-modal" onclick="if(event.target===this)closeModal('create-event-modal')">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title">Create New Event</div>
+      <button class="modal-close" onclick="closeModal('create-event-modal')">✕</button>
+    </div>
+    <form onsubmit="submitCreateEvent(event)">
+      <div class="form-group">
+        <label class="form-label">Event title *</label>
+        <input class="form-input" type="text" name="title" placeholder="e.g. React Workshop 2025" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" name="description" placeholder="Describe what attendees can expect…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start date & time *</label>
+          <input class="form-input" type="datetime-local" name="startDateTime" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">End date & time *</label>
+          <input class="form-input" type="datetime-local" name="endDateTime" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location *</label>
+        <input class="form-input" type="text" name="location" placeholder="e.g. Tech Hub, Mumbai" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Capacity *</label>
+          <input class="form-input" type="number" name="capacity" placeholder="100" min="1" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ticket price (₹)</label>
+          <input class="form-input" type="number" name="ticketPrice" placeholder="0 for free" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category">
+          <option value="CONFERENCE">Conference</option>
+          <option value="WORKSHOP">Workshop</option>
+          <option value="SEMINAR">Seminar</option>
+          <option value="CONCERT">Concert</option>
+          <option value="SPORTS">Sports</option>
+          <option value="NETWORKING">Networking</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary" style="flex:1">Create event</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('create-event-modal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ─── TOASTS ──────────────────────────────────────────────────────────── -->
+<div class="toast-container" id="toasts"></div>
+
+<script src="js/app.js"></script>
+<script>
+  // Update hero stat after load
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const count = state.events.length;
+      const el = document.getElementById('hero-stat-events');
+      if (el && count > 0) el.textContent = count + '+';
+    }, 1200);
+  });
+</script>
+</body>
+</html>
